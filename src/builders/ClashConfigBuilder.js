@@ -313,6 +313,21 @@ export class ClashConfigBuilder extends BaseConfigBuilder {
                     ...(proxy.password ? { password: proxy.password } : {}),
                     udp: getClashUdpValue(proxy)
                 };
+            case 'http':
+                // Mihomo's http outbound speaks plain HTTP CONNECT and
+                // only wraps it in TLS when tls is true; without this
+                // branch an HTTPS proxy node would silently downgrade
+                // to cleartext and the provider would reject it.
+                return {
+                    name: proxy.tag,
+                    type: 'http',
+                    server: proxy.server,
+                    port: proxy.server_port,
+                    ...(proxy.username ? { username: proxy.username } : {}),
+                    ...(proxy.password ? { password: proxy.password } : {}),
+                    ...(proxy.tls?.enabled ? { tls: true, sni: proxy.tls.server_name || proxy.server } : {}),
+                    ...(proxy.tls?.insecure ? { 'skip-cert-verify': true } : {})
+                };
             default:
                 return proxy; // Return as-is if no specific conversion is defined
         }
