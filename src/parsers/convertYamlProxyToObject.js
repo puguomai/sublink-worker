@@ -243,6 +243,26 @@ export function convertYamlProxyToObject(p) {
                 version: '5',
                 udp: typeof p.udp !== 'undefined' ? !!p.udp : undefined
             };
+        case 'http':
+            // Clash spells TLS-to-the-proxy as a boolean plus sni,
+            // while sing-box wants a tls object; converting here keeps
+            // an HTTPS proxy from a Clash subscription usable in the
+            // sing-box output instead of falling through unconverted.
+            return {
+                tag: name,
+                type: 'http',
+                server: p.server,
+                server_port: parseInt(p.port),
+                ...(p.username ? { username: p.username } : {}),
+                ...(p.password ? { password: p.password } : {}),
+                ...(p.tls ? {
+                    tls: {
+                        enabled: true,
+                        server_name: p.sni || p.server,
+                        ...(p['skip-cert-verify'] ? { insecure: true } : {})
+                    }
+                } : {})
+            };
         case 'anytls': {
             const tls = {
                 enabled: true,
