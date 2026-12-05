@@ -6,6 +6,7 @@ import { parseTrojan } from './protocols/trojanParser.js';
 import { parseTuic } from './protocols/tuicParser.js';
 import { parseAnytls } from './protocols/anytlsParser.js';
 import { parseSocks } from './protocols/socksParser.js';
+import { parseHttpProxy } from './protocols/httpProxyParser.js';
 import { fetchSubscription } from './subscription/httpSubscriptionFetcher.js';
 
 const protocolParsers = {
@@ -21,7 +22,9 @@ const protocolParsers = {
     tuic: parseTuic,
     anytls: parseAnytls,
     socks: parseSocks,
-    socks5: parseSocks
+    socks5: parseSocks,
+    httpsproxy: parseHttpProxy,
+    httpproxy: parseHttpProxy
 };
 
 export class ProxyParser {
